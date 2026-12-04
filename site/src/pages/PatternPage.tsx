@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { catalog, readmeLoaders as loaders } from '../content';
 import { BLOB, CATEGORY_LABEL, TREE, type Readme } from '../content/types';
-import { readUrl, type Mode } from '../engine/url';
+import { changeMode, readUrl, type Mode } from '../engine/url';
 import { SIMS } from '../patterns';
 import { href, navigate, replaceSearch } from '../router';
 import { Playground } from '../components/Playground';
@@ -29,8 +29,10 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
   const readme = useReadme(slug);
   // URL state is read once per pattern and mode; later changes only replace the query string
   const url = useMemo(() => readUrl(sim, search), [sim, search]);
-  const [mode, setMode] = useState<Mode>(url.mode);
-  useEffect(() => setMode(url.mode), [url.mode]);
+  const mode = url.mode;
+  const preset = url.saved ? undefined : (
+    sim.comparePresets.find((p) => p.id === url.presetId) ?? sim.comparePresets[0]
+  );
   const onUrl = useCallback((s: string) => replaceSearch(s), []);
   const idx = catalog.findIndex((p) => p.slug === slug);
   const prev = catalog[idx - 1];
@@ -43,7 +45,8 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
 
   const switchMode = (m: Mode) => {
     if (m === mode) return;
-    navigate(href.pattern(slug, m === 'compare' ? '?mode=compare' : ''), { scroll: false });
+    // Each panel writes its latest shareable state without forcing a route re-render.
+    navigate(href.pattern(slug, changeMode(sim, window.location.search, m)), { scroll: false });
   };
 
   const ordered = readme ? [
@@ -72,7 +75,7 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
 
       <div id="playground" role="tabpanel" aria-label={mode === 'compare' ? 'Compare scenarios' : 'Explore'}>
         {mode === 'compare'
-          ? <Compare key={`${slug}-c`} sim={sim} title={slug} initial={{ a: url.a, b: url.b, seedA: url.seedA, seedB: url.seedB }} initialPreset={url.saved ? undefined : sim.comparePresets[0]} onUrl={onUrl} />
+          ? <Compare key={`${slug}-c`} sim={sim} title={slug} initial={{ a: url.a, b: url.b, seedA: url.seedA, seedB: url.seedB }} initialPreset={preset} onUrl={onUrl} />
           : <Playground key={`${slug}-e`} sim={sim} title={slug} initialConfig={url.config} initialSeed={url.seed} onUrl={onUrl} />}
       </div>
 

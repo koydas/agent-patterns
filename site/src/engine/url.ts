@@ -16,6 +16,7 @@ export interface UrlState {
   seedB: number;
   /** The URL carries a saved comparison (even one equal to the defaults), not a request for a preset. */
   saved: boolean;
+  presetId: string | null;
 }
 
 const DEFAULT_SEED = 7;
@@ -45,6 +46,7 @@ export function readUrl(sim: PatternSim, search: string): UrlState {
     b: readConfig(sim, params, 'b.'),
     seedA: seedOf(params.get('sa'), seed),
     seedB: seedOf(params.get('sb'), seed),
+    presetId: params.get('preset'),
     saved: params.has('ab') || [...params.keys()].some((k) => k.startsWith('a.') || k.startsWith('b.')),
   };
 }
@@ -69,6 +71,15 @@ export function toSearch(sim: PatternSim, s: Partial<UrlState> & { mode: Mode })
   }
   const q = out.toString();
   return q ? `?${q}` : '';
+}
+
+/** Compare starts with a fair baseline; Explore opens the current Scenario A. */
+export function changeMode(sim: PatternSim, search: string, mode: Mode): string {
+  const current = readUrl(sim, search);
+  if (mode === current.mode) return search;
+  return mode === 'compare'
+    ? toSearch(sim, { mode, a: current.config, b: current.config, seedA: current.seed, seedB: current.seed })
+    : toSearch(sim, { mode, config: current.a, seed: current.seedA });
 }
 
 export { DEFAULT_SEED };
