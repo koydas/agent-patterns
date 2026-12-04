@@ -2,7 +2,7 @@
 
 **21 patterns for multi-agent systems — each with a diagram, trade-offs, failure modes, when *not* to use it, and a runnable `impl.mjs`.**
 
-Not a framework. Every pattern here was named after the problem it solved in a pipeline that runs: 16 of 21 have implementations in public repos, [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) (GitHub Actions, headless) and [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) (Claude Code, interactive), and every row names where. The remaining patterns are marked as reference implementations. 12 patterns also have a **Where it came from** section linking the incident or ADR that forced them — for example, `loop-with-guard` exists because an auto-fix agent replaced a 26-test suite with an 18-line stub.
+Not a framework. Every pattern here was named after the problem it solved in a pipeline that runs: 17 of 21 have implementations in public repos, including [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) (GitHub Actions, headless) and [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) (Claude Code, interactive), and every row names where. The remaining patterns are marked as reference implementations. 12 patterns also have a **Where it came from** section linking the incident or ADR that forced them — for example, `loop-with-guard` exists because an auto-fix agent replaced a 26-test suite with an 18-line stub.
 
 **[Interactive playground →](https://koydas.github.io/agent-patterns/)** — every pattern as a deterministic, seeded simulation you can play, step, break and compare side by side, in the browser (source: [`site/`](./site/)).
 
@@ -32,7 +32,7 @@ Labels carry the state between those workflows: that's [label-driven-state-machi
 | Agents hand each other prose instead of contracts; a failure mid-chain goes unnoticed | [sequential-pipeline](./patterns/sequential-pipeline/) | [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) — `ticket-analyst → code-builder → code-reviewer` |
 | One generalist prompt handles bug fixes, features and refactors equally badly | [router](./patterns/router/) | [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) — `issue-router` agent |
 | Pipeline state across async workflows is invisible and hard to pass along | [label-driven-state-machine](./patterns/label-driven-state-machine/) | [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) — four workflows chained by labels, retries by label re-pulse |
-| A failure class is mostly structural, but a model fixes it and sometimes rewrites what it should not | [escalation-ladder](./patterns/escalation-ladder/) | Reference only — designed and implemented in [`autonomous-dev-loop` PR #294](https://github.com/koydas/autonomous-dev-loop/pull/294) (conflicts-fix), not merged yet |
+| A failure class is mostly structural, but a model fixes it and sometimes rewrites what it should not | [escalation-ladder](./patterns/escalation-ladder/) | [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) — conflicts-fix workflow, merged in [PR #294](https://github.com/koydas/autonomous-dev-loop/pull/294) (ADR-0059) |
 | Independent subtasks run one after another | [fan-out](./patterns/fan-out/) | Reference only (mocked workers) |
 | The best fix strategy is unknown upfront | [speculative-race](./patterns/speculative-race/) | Reference only (mocked selector) |
 

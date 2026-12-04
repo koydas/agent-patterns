@@ -49,7 +49,8 @@ export function Home({ search = '' }: { search?: string }) {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <div className="hero-cta">
-              <a className="btn primary lg" href="#catalogue"><Icon name="play" size={13} /> Explore the patterns <Icon name="arrow" size={16} /></a>
+              <a className="btn primary lg" href={href.pattern('tool-grounded-review', '?mode=compare&preset=llm-vs-gate')}><Icon name="play" size={13} /> A test fails. The AI approves. <Icon name="arrow" size={16} /></a>
+              <a className="btn lg" href="#catalogue">Explore the patterns <Icon name="arrow" size={16} /></a>
               <a className="btn lg" href="https://github.com/koydas/agent-patterns" rel="noopener"><Icon name="github" size={17} /> View on GitHub</a>
             </div>
           </div>
@@ -125,7 +126,7 @@ export function Home({ search = '' }: { search?: string }) {
             <li><b>Watch it run.</b> Play, Pause, Step (→) and Reset (R), at 0.5×, 1× or 2×. The running node glows; tokens move along the edge being taken; the event log follows.</li>
             <li><b>Move a parameter.</b> The run restarts with the new configuration — unless its past is unchanged, then it continues. Metrics are derived from the run's event history.</li>
             <li><b>Break it.</b> Failure-mode presets reproduce each README's <em>Failure modes</em>: a reviewer that never approves, a torn checkpoint, a model approval over a red test.</li>
-            <li><b>Compare.</b> Two configurations of the same pattern on one clock, with the same random draws (same seed), side by side, and a comparison table.</li>
+            <li><b>Compare.</b> Two configurations of the same pattern on one clock, side by side. Switching from Explore starts both sides with your current settings and seed; switching back opens Scenario A.</li>
             <li><b>Replay.</b> A seed fixes every random draw; the URL carries the configuration, so a scenario can be shared and replayed exactly.</li>
             <li><b>Simulated, not measured.</b> Latencies, tokens and probabilities are inputs of a model of the documented behavior — never measurements from the repositories.</li>
           </ul>
