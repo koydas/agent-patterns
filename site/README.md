@@ -4,7 +4,8 @@ The interactive site at <https://koydas.github.io/agent-patterns/>: every patter
 deterministic simulation — play, pause, step, change parameters, trigger failure modes, compare two
 configurations side by side, with live outcomes and the observed trade-off above the diagrams.
 The homepage offers goal-based starting points; pattern pages surface implementation evidence and
-expandable incident/ADR provenance before the playground. React 19 + TypeScript + Vite, custom SVG, no backend, no API key.
+expandable incident/ADR provenance before the playground. Flow panels reserve space for captions,
+labels and outcomes before playback so animation does not shift the diagrams or controls. React 19 + TypeScript + Vite, custom SVG, no backend, no API key.
 
 ```bash
 npm ci

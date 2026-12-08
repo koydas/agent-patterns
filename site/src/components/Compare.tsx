@@ -76,7 +76,7 @@ export function Compare({ sim, title, initial, initialPreset, onUrl }: ComparePr
     setLabels((l) => ({ a: l.b, b: l.a }));
   };
   const rows = deltas(sim.metrics, { ...runA, metrics: fa.metrics }, { ...runB, metrics: fb.metrics });
-  const explanation = useMemo(() => (bothEnded && sim.compare ? sim.compare(runA, runB) : []), [bothEnded, sim, runA, runB]);
+  const explanation = useMemo(() => (sim.compare ? sim.compare(runA, runB) : []), [sim, runA, runB]);
 
   const onKey = (e: React.KeyboardEvent) => {
     if (isFormTarget(e.target)) return;
@@ -110,16 +110,28 @@ export function Compare({ sim, title, initial, initialPreset, onUrl }: ComparePr
         {([{ name: 'A', label: labels.a, frame: fa, run: runA }, { name: 'B', label: labels.b, frame: fb, run: runB }] as const).map(({ name, label, frame, run }) => (
           <div key={name} className="card cmp-result">
             <p className="scenario-name"><span className={`tag scen scen-${name}`}>Scenario {name}</span>{label}</p>
-            <div className="cmp-outcome" role="status">
+            <div className="cmp-outcome stable-slot status-slot" role="status">
+              <span className="outcome stable-size measure-text" aria-hidden="true" data-measure={run.trace.outcome?.label} />
+              <span className="muted stable-size measure-text" aria-hidden="true" data-measure="Awaiting outcome" />
               {frame.frame.outcome
                 ? <span className={`outcome tone-${frame.frame.outcome.tone}`}>{frame.frame.outcome.label}</span>
                 : <span className="muted">Awaiting outcome</span>}
             </div>
-            {sim.timeUnit === 'ms' && <small className="muted">{fmt(Math.min(pb.clock, run.trace.duration), 'ms')} simulated {frame.ended ? 'total' : 'elapsed'}</small>}
+            {sim.timeUnit === 'ms' && <small className="muted cmp-elapsed stable-slot">
+              {[999, 9_999, run.trace.duration].map((t, i) => (
+                <span key={i} className="stable-size measure-text" aria-hidden="true" data-measure={`${fmt(Math.min(t, run.trace.duration), 'ms')} simulated elapsed`} />
+              ))}
+              <span>{fmt(Math.min(pb.clock, run.trace.duration), 'ms')} simulated {frame.ended ? 'total' : 'elapsed'}</span>
+            </small>}
           </div>
         ))}
       </section>
-      {bothEnded ? <Explain lines={explanation} title="Observed trade-off" /> : <p className="muted small hint">The explanation appears when both runs have finished.</p>}
+      <div className="stable-slot cmp-explanation">
+        <div className={bothEnded ? undefined : 'stable-size'} aria-hidden={!bothEnded}>
+          <Explain lines={explanation} title="Observed trade-off" />
+        </div>
+        <p className={`muted small hint${bothEnded ? ' stable-size' : ''}`} aria-hidden={bothEnded}>The explanation appears when both runs have finished.</p>
+      </div>
       <div className="cmp-grid">
         <Side sim={sim} run={runA} frame={fa.frame} name="A" />
         <Side sim={sim} run={runB} frame={fb.frame} name="B" />
