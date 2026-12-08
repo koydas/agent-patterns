@@ -49,9 +49,19 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
     navigate(href.pattern(slug, changeMode(sim, window.location.search, m)), { scroll: false });
   };
 
+  const origin = readme?.sections.find((s) => s.id === 'where-it-came-from');
+  useEffect(() => {
+    if (origin && window.location.hash === `#${origin.id}`) {
+      const el = document.getElementById(origin.id);
+      if (el instanceof HTMLDetailsElement) {
+        el.open = true;
+        el.scrollIntoView();
+      }
+    }
+  }, [origin]);
   const ordered = readme ? [
     ...SECTION_ORDER.map((id) => readme.sections.find((s) => s.id === id)).filter(Boolean),
-    ...readme.sections.filter((s) => !SECTION_ORDER.includes(s.id)),
+    ...readme.sections.filter((s) => !SECTION_ORDER.includes(s.id) && s.id !== origin?.id),
   ] as Readme['sections'] : [];
 
   return (
@@ -73,6 +83,22 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
         </div>
       </header>
 
+      <section className="provenance card" aria-label="Pattern provenance">
+        <div className="provenance-evidence">
+          <div>
+            <h2>Evidence &amp; maturity</h2>
+            <p><strong>{entry.status === 'production' ? 'Running in: ' : entry.status === 'prototype' ? 'Prototype validation: ' : 'Reference only: '}</strong><span dangerouslySetInnerHTML={{ __html: entry.runningIn }} /></p>
+          </div>
+          <a className="btn small" href={`${BLOB}/patterns/${slug}/impl.mjs`}>View implementation →</a>
+        </div>
+        {origin && (
+          <details className="provenance-origin" id={origin.id}>
+            <summary>{origin.title} · incidents &amp; decisions</summary>
+            <div className="doc" dangerouslySetInnerHTML={{ __html: origin.html }} />
+          </details>
+        )}
+      </section>
+
       <div id="playground" role="tabpanel" aria-label={mode === 'compare' ? 'Compare scenarios' : 'Explore'}>
         {mode === 'compare'
           ? <Compare key={`${slug}-c`} sim={sim} title={slug} initial={{ a: url.a, b: url.b, seedA: url.seedA, seedB: url.seedB }} initialPreset={preset} onUrl={onUrl} />
@@ -83,6 +109,7 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
         <aside className="toc" aria-label="On this page">
           <span className="eyebrow">On this page</span>
           <ol>
+            {origin && <li><a href={`#${origin.id}`} onClick={() => { const el = document.getElementById(origin.id); if (el instanceof HTMLDetailsElement) el.open = true; }}>{origin.title}</a></li>}
             {ordered.map((s) => <li key={s.id}><a href={`#${s.id}`}>{s.title}</a></li>)}
             <li><a href="#implementation">Implementation</a></li>
           </ol>
@@ -98,10 +125,6 @@ export function PatternPage({ slug, search }: { slug: string; search: string }) 
           ))}
           <section className="impl-card card" aria-labelledby="implementation">
             <h2 id="implementation">Implementation</h2>
-            <div className={`status-note ${entry.status}`}>
-              <strong>{entry.status === 'production' ? 'Running in: ' : entry.status === 'prototype' ? 'Reference implementation, validated by a prototype: ' : 'Reference implementation: '}</strong>
-              <span dangerouslySetInnerHTML={{ __html: entry.runningIn }} />
-            </div>
             {entry.status === 'production' && dashboards.length > 0 && (
               <p className="dash-links">Live dashboards of {dashboards.length === 1 ? 'this repo' : 'these repos'}: {dashboards.map((d, i) => <span key={d.url}>{i > 0 && ' · '}<a href={d.url}>{d.label} →</a></span>)}</p>
             )}
