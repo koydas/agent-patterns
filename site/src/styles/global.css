@@ -402,7 +402,8 @@ input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px 
 .table-wrap td.pro, .table-wrap td.con { width: 64px; white-space: nowrap; }
 .table-wrap td.pro strong { color: var(--success); }
 .table-wrap td.con strong { color: var(--warn); }
-.impl-card { padding: 18px; margin-bottom: 18px; }
+.doc > section.impl-card { padding: 18px; }
+.impl-card > :last-child { margin-bottom: 0; }
 .impl-card h2 { margin-top: 0; }
 .impl-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); margin: 12px 0; }
 .impl-link { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); }
