@@ -55,7 +55,10 @@ export function Playground({ sim, title, initialConfig, initialSeed, onUrl }: Pl
         <div className="stage card glow" ref={stageRef} tabIndex={0} aria-label={`${title} simulation. Space: play or pause, right arrow: step, R: reset.`}>
           <div className="stage-head">
             <p className="invariant"><span className="tag inv">invariant</span>{sim.invariant}</p>
-            {frame.outcome && <span className={`outcome tone-${frame.outcome.tone}`} role="status">{frame.outcome.label}</span>}
+            <div className="stable-slot status-slot">
+              <span className="outcome stable-size measure-text" aria-hidden="true" data-measure={run.trace.outcome?.label} />
+              {frame.outcome && <span className={`outcome tone-${frame.outcome.tone}`} role="status">{frame.outcome.label}</span>}
+            </div>
           </div>
           {sim.phases && <Stepper phases={sim.phases} current={phaseAt(sim.phases, run.trace, pb.clock)} />}
           <Diagram graph={graph} frame={frame} orientation={orientation} label={`${title} diagram`} />

@@ -29,7 +29,7 @@ export function Transport({ pb, timeUnit, label = 'Playback' }: { pb: Playback; 
         <span className="sr-only">Simulated time</span>
         <input type="range" min={0} max={Math.max(1, pb.duration)} step={1} value={pb.clock} onChange={(e) => pb.seek(Number(e.target.value))} style={{ ['--pct' as string]: `${pct}%` }} />
       </label>
-      <output className="clock" aria-live="off">
+      <output className={`clock clock-${timeUnit}`} aria-live="off">
         {timeUnit === 'ms' ? (<><span>t =</span> {fmt(pb.clock, 'ms')} <small>/ {fmt(pb.duration, 'ms')} simulated</small></>) : (<><span>step</span> {Math.round(pct)}%</>)}
       </output>
     </div>

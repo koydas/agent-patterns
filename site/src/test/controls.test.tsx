@@ -111,3 +111,22 @@ describe('Featured walkthrough', () => {
     expect(within(stepper).getByText('Generation').closest('li')).toHaveClass('past');
   });
 });
+
+it('reserves the comparison layout before outcomes appear and across reset', () => {
+  const fan = SIMS['fan-out'];
+  const { container } = render(<Compare sim={fan} title="fan-out" initial={{ a: normalize(fan, {}), b: normalize(fan, {}), seedA: 7, seedB: 7 }} initialPreset={fan.comparePresets[0]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+  const sizing = () => Array.from(container.querySelectorAll('.stable-size[data-measure]')).map(el => el.getAttribute('data-measure'));
+  const initial = sizing();
+  const explanation = container.querySelector('.cmp-explanation')!;
+  expect(initial).toContain('Awaiting outcome');
+  expect(screen.queryByRole('region', { name: 'Observed trade-off' })).toBeNull();
+  const scrub = screen.getByLabelText('Simulated time') as HTMLInputElement;
+  fireEvent.change(scrub, { target: { value: scrub.max } });
+  expect(sizing()).toEqual(initial);
+  expect(container.querySelector('.cmp-explanation')).toBe(explanation);
+  expect(screen.getByRole('region', { name: 'Observed trade-off' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(sizing()).toEqual(initial);
+  expect(screen.queryByRole('region', { name: 'Observed trade-off' })).toBeNull();
+});

@@ -99,7 +99,11 @@ export function Featured() {
                 <span className="dots" aria-hidden="true">{Array.from({ length: Number(CONFIG.maxRounds) }, (_, i) => <i key={i} className={i < round ? 'on' : ''} />)}</span>
               </span>
             </div>
-            <p className="featured-caption" aria-live="polite">{frame.outcome?.label ?? (pb.clock > 0 ? logs(run.trace)[frame.logIndex]?.text : 'Press Play or Next step.')}</p>
+            <div className="stable-slot featured-caption">
+              {[...logs(run.trace).map(e => e.text), run.trace.outcome?.label, 'Press Play or Next step.'].map((text, i) =>
+                <span key={i} className="stable-size measure-text" aria-hidden="true" data-measure={text} />)}
+              <span aria-live="polite">{frame.outcome?.label ?? (pb.clock > 0 ? logs(run.trace)[frame.logIndex]?.text : 'Press Play or Next step.')}</span>
+            </div>
           </div>
         </div>
       </div>
