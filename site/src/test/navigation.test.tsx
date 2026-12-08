@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { App } from '../App';
 import { catalog } from '../content';
 import { href } from '../router';
@@ -22,8 +22,13 @@ it('opens the red-test comparison from the homepage and demonstrates opposite ve
   if (pause) fireEvent.click(pause);
   const time = screen.getByLabelText('Simulated time') as HTMLInputElement;
   act(() => { fireEvent.change(time, { target: { value: time.max } }); });
-  expect(screen.getAllByText(/APPROVED \(model only\)/).length).toBeGreaterThan(0);
-  expect(screen.getAllByText(/REQUEST_CHANGES/).length).toBeGreaterThan(0);
+  const results = within(screen.getByRole('region', { name: 'Scenario outcomes' }));
+  expect(results.getByText('APPROVED (model only)')).toBeInTheDocument();
+  expect(results.getByText('REQUEST_CHANGES — model approval overridden')).toBeInTheDocument();
+  expect(results.getByText('4.75 s simulated total')).toBeInTheDocument();
+  expect(results.getByText('9.35 s simulated total')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(results.getAllByText('Awaiting outcome')).toHaveLength(2);
 });
 
 it('opens Compare with the latest Explore settings and seed, then takes Scenario A back to Explore', async () => {
@@ -50,4 +55,34 @@ it('catalogues escalation-ladder as implemented in Autonomous Dev Loop', () => {
   const ladder = catalog.find(({ slug }) => slug === 'escalation-ladder');
   expect(ladder).toMatchObject({ status: 'production', repos: ['autonomous-dev-loop'] });
   expect(ladder?.runningInText).toMatch(/merged in PR #294/);
+});
+
+it('links each goal directly to a valid catalogued pattern', () => {
+  render(<App />);
+  const goals = within(screen.getByRole('region', { name: 'Find a pattern by goal' }));
+  const links = goals.getAllByRole('link');
+  expect(links).toHaveLength(6);
+  for (const link of links) expect(catalog.some((entry) => href.pattern(entry.slug) === link.getAttribute('href'))).toBe(true);
+  expect(goals.getByRole('link', { name: /prevent false approvals/i })).toHaveAttribute('href', href.pattern('tool-grounded-review'));
+});
+
+it('exposes real implementation evidence and the original incident before the playground', async () => {
+  setLocation(href.pattern('tool-grounded-review'));
+  render(<App />);
+  const provenance = await screen.findByRole('region', { name: 'Pattern provenance' });
+  const details = await within(provenance).findByText(/Where it came from · incidents & decisions/);
+  const section = details.closest('details')!;
+  expect(section.id).toBe('where-it-came-from');
+  expect(within(provenance).getByRole('link', { name: /View implementation/ })).toHaveAttribute('href', expect.stringContaining('/patterns/tool-grounded-review/impl.mjs'));
+  expect(section.querySelector('a[href*="0024-tool-evidence-for-pr-review"]')).not.toBeNull();
+  expect(provenance.compareDocumentPosition(screen.getByRole('tabpanel', { name: 'Explore' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it('does not invent incident provenance for a reference-only pattern', async () => {
+  setLocation(href.pattern('fan-out'));
+  render(<App />);
+  const provenance = await screen.findByRole('region', { name: 'Pattern provenance' });
+  await screen.findByRole('heading', { name: 'How it works' });
+  expect(within(provenance).getByText('Reference only:')).toBeInTheDocument();
+  expect(provenance.querySelector('details')).toBeNull();
 });

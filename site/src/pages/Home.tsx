@@ -6,7 +6,6 @@ import { HeroPipeline } from '../components/HeroPipeline';
 import { Featured } from '../components/Featured';
 import { Icon } from '../components/Icons';
 import { StatusPill } from '../components/Pills';
-import { PageHead } from '../components/Layout';
 import { dashboardsFor } from '../dashboards';
 
 const REPO_INFO: Record<string, string> = {
@@ -15,6 +14,15 @@ const REPO_INFO: Record<string, string> = {
   'fullstack-pilot': 'Polyglot multi-service repo; stateful database upgrade CI.',
   'repo-orchestrator': 'Cross-repository coherence; its S0 spike validated the resumable approval gate.',
 };
+// Curated starting points, not an exhaustive classification of the catalogue.
+const GOALS = [
+  ['Prevent unbounded retries', 'loop-with-guard'],
+  ['Prevent false approvals', 'tool-grounded-review'],
+  ['Reduce repeated prompt cost', 'staged-prompt-separation'],
+  ['Recover interrupted executions', 'checkpoint-resume'],
+  ['Prevent evaluation regressions', 'eval-gate-ratchet'],
+  ['Safely improve the pipeline itself', 'read-only-meta-loop'],
+] as const;
 const CATS = ['flow', 'quality', 'reliability'] as const;
 const catFrom = (search: string): Category | 'all' => {
   const c = new URLSearchParams(search).get('category');
@@ -40,14 +48,18 @@ export function Home({ search = '' }: { search?: string }) {
 
   return (
     <>
-      <PageHead
-        eyebrow="Multi-agent patterns"
-        title={`${catalog.length} patterns for designing robust multi-agent systems`}
-        lede={<>Named after real problems in the <a href="https://github.com/koydas/autonomous-dev-loop" rel="noopener">autonomous-dev-loop</a> and <a href="https://github.com/koydas/ai-dev-tools" rel="noopener">ai-dev-tools</a> pipelines: interactive simulations, trade-offs, failure modes and runnable code.</>}
-      />
-      <section className="hero">
+      <section className="hero" aria-labelledby="home-title">
         <div className="wrap hero-grid">
           <div className="hero-copy">
+            <p className="eyebrow">Interactive architecture reference</p>
+            <h1 id="home-title">Design reliable <em>AI agent systems.</em></h1>
+            <p className="lede">Explore {catalog.length} architectural patterns derived from engineering problems. Simulate failures, compare strategies, and inspect working implementations.</p>
+            <ul className="hero-proof" aria-label="Project at a glance">
+              <li><span className="dot cat-flow" />{catalog.length} documented patterns</li>
+              <li><span className="dot cat-reliability" />{production} implemented in public repos</li>
+              <li>MIT licensed</li>
+            </ul>
+            <p className="hero-invite">Start with a failure scenario:</p>
             <div className="hero-cta">
               <a className="btn primary lg" href={href.pattern('tool-grounded-review', '?mode=compare&preset=llm-vs-gate')}><Icon name="play" size={13} /> A test fails. The AI approves. <Icon name="arrow" size={16} /></a>
               <a className="btn lg" href="#catalogue">Explore the patterns <Icon name="arrow" size={16} /></a>
@@ -58,10 +70,27 @@ export function Home({ search = '' }: { search?: string }) {
         </div>
         <div className="wrap">
           <ul className="features" aria-label="What is in the collection">
-            <li><Icon name="layers" size={24} /><span><b>{catalog.length} documented patterns</b><small>{production} running in public repos</small></span></li>
+            <li><Icon name="layers" size={24} /><span><b>Engineering provenance</b><small>Real incidents, ADRs and implementations</small></span></li>
             <li><Icon name="bolt" size={24} /><span><b>Animated, interactive</b><small>seeded simulations, Explore + Compare</small></span></li>
             <li><Icon name="code" size={24} /><span><b>Runnable code</b><small>{offline} impls run offline, no API key</small></span></li>
-            <li><Icon name="cloud" size={24} /><span><b>Static site</b><small>React + Vite on GitHub Pages</small></span></li>
+            <li><Icon name="cloud" size={24} /><span><b>No API key</b><small>Simulations run entirely in your browser</small></span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="goal-title">
+        <div className="wrap">
+          <div className="section-head">
+            <div><h2 id="goal-title">Find a pattern by goal</h2><p>Choose the architectural problem you need to solve.</p></div>
+          </div>
+          <ul className="goal-grid">
+            {GOALS.map(([goal, slug]) => (
+              <li key={slug}><a className="goal-card card" href={href.pattern(slug)}>
+                <Icon name={slug} size={24} />
+                <span><strong>{goal}</strong><code>{slug}</code></span>
+                <Icon name="arrow" size={16} />
+              </a></li>
+            ))}
           </ul>
         </div>
       </section>
@@ -126,7 +155,7 @@ export function Home({ search = '' }: { search?: string }) {
             <li><b>Watch it run.</b> Play, Pause, Step (→) and Reset (R), at 0.5×, 1× or 2×. The running node glows; tokens move along the edge being taken; the event log follows.</li>
             <li><b>Move a parameter.</b> The run restarts with the new configuration — unless its past is unchanged, then it continues. Metrics are derived from the run's event history.</li>
             <li><b>Break it.</b> Failure-mode presets reproduce each README's <em>Failure modes</em>: a reviewer that never approves, a torn checkpoint, a model approval over a red test.</li>
-            <li><b>Compare.</b> Two configurations of the same pattern on one clock, side by side. Switching from Explore starts both sides with your current settings and seed; switching back opens Scenario A.</li>
+            <li><b>Compare.</b> Two configurations of the same pattern on one clock, side by side. The live outcome summary appears above the diagrams. Switching from Explore starts both sides with your current settings and seed; switching back opens Scenario A.</li>
             <li><b>Replay.</b> A seed fixes every random draw; the URL carries the configuration, so a scenario can be shared and replayed exactly.</li>
             <li><b>Simulated, not measured.</b> Latencies, tokens and probabilities are inputs of a model of the documented behavior — never measurements from the repositories.</li>
           </ul>

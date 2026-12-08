@@ -7,7 +7,7 @@ import { href, parsePath, useLinkInterception, useLocation } from './router';
 // pattern pages (simulations, playground) load on demand: the home page ships without them
 const PatternPage = lazy(() => import('./pages/PatternPage').then((m) => ({ default: m.PatternPage })));
 
-const HOME_TITLE = 'agent-patterns — interactive playground for 21 multi-agent patterns';
+const HOME_TITLE = 'Agent Patterns — Design reliable AI agent systems';
 
 export function App() {
   useLinkInterception();

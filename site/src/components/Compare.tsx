@@ -20,7 +20,7 @@ interface CompareProps {
   onUrl?: (search: string) => void;
 }
 
-function Side({ sim, run, frame, name, label }: { sim: PatternSim; run: Run; frame: Frame; name: 'A' | 'B'; label: string }) {
+function Side({ sim, run, frame, name }: { sim: PatternSim; run: Run; frame: Frame; name: 'A' | 'B' }) {
   const graph = useMemo(() => sim.graph(run.config), [sim, run.config]);
   const [ref, width] = useWidth<HTMLDivElement>();
   const orientation = useOrientation(graph, width);
@@ -28,8 +28,7 @@ function Side({ sim, run, frame, name, label }: { sim: PatternSim; run: Run; fra
     <div className="cmp-side">
       <div className="stage card" ref={ref}>
         <div className="stage-head">
-          <p className="scenario-name"><span className={`tag scen scen-${name}`}>Scenario {name}</span>{label}</p>
-          {frame.outcome && <span className={`outcome tone-${frame.outcome.tone}`}>{frame.outcome.label}</span>}
+          <p className="scenario-name"><span className={`tag scen scen-${name}`}>Scenario {name}</span>Execution flow</p>
         </div>
         <Diagram graph={graph} frame={frame} orientation={orientation} label={`Scenario ${name} diagram`} />
       </div>
@@ -107,9 +106,23 @@ export function Compare({ sim, title, initial, initialPreset, onUrl }: ComparePr
           </label>
         )}
       </div>
+      <section className="cmp-summary" aria-label="Scenario outcomes">
+        {([{ name: 'A', label: labels.a, frame: fa, run: runA }, { name: 'B', label: labels.b, frame: fb, run: runB }] as const).map(({ name, label, frame, run }) => (
+          <div key={name} className="card cmp-result">
+            <p className="scenario-name"><span className={`tag scen scen-${name}`}>Scenario {name}</span>{label}</p>
+            <div className="cmp-outcome" role="status">
+              {frame.frame.outcome
+                ? <span className={`outcome tone-${frame.frame.outcome.tone}`}>{frame.frame.outcome.label}</span>
+                : <span className="muted">Awaiting outcome</span>}
+            </div>
+            {sim.timeUnit === 'ms' && <small className="muted">{fmt(Math.min(pb.clock, run.trace.duration), 'ms')} simulated {frame.ended ? 'total' : 'elapsed'}</small>}
+          </div>
+        ))}
+      </section>
+      {bothEnded ? <Explain lines={explanation} title="Observed trade-off" /> : <p className="muted small hint">The explanation appears when both runs have finished.</p>}
       <div className="cmp-grid">
-        <Side sim={sim} run={runA} frame={fa.frame} name="A" label={labels.a} />
-        <Side sim={sim} run={runB} frame={fb.frame} name="B" label={labels.b} />
+        <Side sim={sim} run={runA} frame={fa.frame} name="A" />
+        <Side sim={sim} run={runB} frame={fb.frame} name="B" />
       </div>
 
       <section className="panel cmp-table" aria-label="Comparative metrics">
@@ -132,7 +145,7 @@ export function Compare({ sim, title, initial, initialPreset, onUrl }: ComparePr
         </table>
       </section>
 
-      {bothEnded ? <Explain lines={explanation} title="Observed trade-off" /> : <p className="muted small hint">The explanation appears when both runs have finished.</p>}
+
 
       <div className="cmp-params">
         <ParamPanel sim={sim} config={a} seed={seedA} title="Scenario A parameters" compact onChange={(c) => { setA(c); edited(); }} onSeed={setSeedA} onNewSeed={() => setSeedA(newSeed())} />

@@ -25,7 +25,12 @@ function page({ path, title, description, body, type = 'article' }) {
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${url}" />`,
-    `<meta name="twitter:card" content="summary" />`,
+    `<meta property="og:image" content="${SITE}${BASE}social-card.png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="Agent Patterns: 21 patterns and a guarded agent pipeline from validation to human approval." />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:image" content="${SITE}${BASE}social-card.png" />`,
   ].join('\n    ');
   const html = template
     .replace(/<!--meta-->[\s\S]*?<!--\/meta-->/, meta)
@@ -45,9 +50,9 @@ const root = loadRootReadme();
 urls.push(page({
   path: '',
   type: 'website',
-  title: 'agent-patterns — interactive playground for 21 multi-agent patterns',
+  title: 'Agent Patterns — Design reliable AI agent systems',
   description: `${catalog.length} multi-agent LLM patterns indexed by the problem they solve — interactive simulations, trade-offs, failure modes and runnable code. ${catalog.filter((p) => p.status === 'production').length} run in public repositories.`,
-  body: `<h1>agent-patterns</h1>${root.intro}<h2>Find a pattern by the problem you have</h2>${['flow', 'quality', 'reliability'].map((cat) =>
+  body: `<h1>Design reliable AI agent systems.</h1>${root.intro}<h2>Find a pattern by the problem you have</h2>${['flow', 'quality', 'reliability'].map((cat) =>
     `<h3>${CATEGORY_LABEL[cat]}</h3><ul>${catalog.filter((p) => p.category === cat).map((p) => `<li><a href="${BASE}patterns/${p.slug}/">${p.slug}</a> — ${p.problem}</li>`).join('')}</ul>`).join('')}`,
 }));
 
