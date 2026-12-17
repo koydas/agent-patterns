@@ -26,8 +26,16 @@ function simulate(c: Config, seed: number) {
     r.log(`Task #${i + 1} (actually ${truth === 'DOCS' ? 'a docs request — no category fits' : truth})`, 'muted', 'input');
     r.transit('input-router', 300, { label: `#${i + 1}` });
     r.run('router', 250, 'ok').count('routerCalls').count('tokens', ROUTER_UNITS);
+    // A reasoning model spends max_tokens before the word starts: the visible answer is empty (stop_reason: max_tokens).
+    const spent = c.budget === 'tight' && chance(n(c, 'spentRate') / 100, seed, 'spent', i);
+    if (spent && c.onEmpty === 'reject') {
+      r.node('router', 'blocked', 'empty').count('routingErrors')
+        .log('Router answered nothing: max_tokens spent on reasoning → routing error, no specialist called (impl: readText throws)', 'fail', 'router');
+      continue;
+    }
     let label: string;
-    if (truth === 'DOCS') label = 'DOCS';
+    if (spent) label = '';
+    else if (truth === 'DOCS') label = 'DOCS';
     else if (chance(n(c, 'accuracy') / 100, seed, 'route', i)) label = truth;
     else { const others = CATS.filter((x) => x !== truth); label = others[Math.floor(rand(seed, 'wrong', i) * others.length)]; }
     let target = label;
@@ -68,6 +76,15 @@ export const router: PatternSim = {
       { value: 'feature', label: 'Default to FEATURE (impl)', note: 'SPECIALISTS[normalized] ?? SPECIALISTS.FEATURE' },
       { value: 'generalist', label: 'Fallback generalist', note: 'the README alternative for tasks no category covers' },
     ] },
+    { key: 'budget', label: 'Router max_tokens (reasoning model)', type: 'select', default: 'ample', options: [
+      { value: 'ample', label: 'Sized for reasoning + answer', note: 'the router always reaches its one word' },
+      { value: 'tight', label: 'Sized for "one word out"', note: 'reasoning can spend the cap before the answer starts' },
+    ] },
+    { key: 'spentRate', label: 'Budget spent before the answer (simulated)', type: 'number', min: 0, max: 100, step: 10, default: 50, unit: '%' },
+    { key: 'onEmpty', label: 'Empty router answer', type: 'select', default: 'reject', options: [
+      { value: 'reject', label: 'Routing error (impl)', note: 'readText throws on empty text; no specialist runs' },
+      { value: 'feature', label: 'Treated as a category', note: 'what impl.mjs did before: the empty label fell through to the FEATURE default' },
+    ] },
   ],
   graph: (c) => ({
     nodes: [
@@ -90,6 +107,7 @@ export const router: PatternSim = {
     { key: 'misrouted', label: 'Misrouted (confident, irrelevant)', format: 'int', better: 'lower' },
     { key: 'defaulted', label: 'Unknown → FEATURE', format: 'int', better: 'lower' },
     { key: 'generalist', label: 'Unknown → generalist', format: 'int' },
+    { key: 'routingErrors', label: 'Routing errors (empty answer, no specialist)', format: 'int', better: 'lower' },
     { key: 'routerShare', label: 'Router share of tokens', format: 'pct', hint: 'README: routing cost stays small next to the specialist call.' },
     { key: 'duration', label: 'Simulated duration', format: 'ms' },
   ],
@@ -100,6 +118,7 @@ export const router: PatternSim = {
       misrouted: t.counters.misrouted ?? 0,
       defaulted: t.counters.defaulted ?? 0,
       generalist: t.counters.generalist ?? 0,
+      routingErrors: t.counters.routingErrors ?? 0,
       routerShare: t.counters.tokens ? (router / t.counters.tokens) * 100 : 0,
       duration: t.duration,
     };
@@ -110,7 +129,10 @@ export const router: PatternSim = {
     if (m) out.push(`${m} task(s) went to the wrong specialist. Nothing downstream flags it: the result looks confident, it is just about something else.`);
     if (d) out.push(`${d} off-taxonomy task(s) got a label outside the set and fell through to FEATURE — the impl's default — so a docs request was implemented as a feature.`);
     if (c.unknown === 'generalist' && t.counters.generalist) out.push('The fallback generalist absorbed the tasks no category fits instead of forcing them into one.');
-    if (!m && !d) out.push('Every task reached a specialist whose prompt covers it.');
+    const e = t.counters.routingErrors ?? 0;
+    if (e) out.push(`${e} task(s) got an empty router answer: the reasoning spent max_tokens before the label. The error is explicit and no specialist ran, instead of a silent default.`);
+    if (c.budget === 'tight' && c.onEmpty === 'feature' && d) out.push('Empty answers fell through to the FEATURE default: a task was implemented without ever being classified.');
+    if (!m && !d && !e) out.push('Every task reached a specialist whose prompt covers it.');
     out.push(`Routing ran at low effort: about ${Math.round(((t.counters.routerCalls ?? 0) * ROUTER_UNITS / (t.counters.tokens || 1)) * 100)} % of the simulated tokens.`);
     return out;
   },
@@ -119,11 +141,13 @@ export const router: PatternSim = {
     { id: 'default', label: 'Mixed stream', description: 'Six tasks, one off-taxonomy.', kind: 'scenario', config: {} },
     { id: 'perfect', label: 'Perfect router', description: 'Accuracy 100 %, known categories only.', kind: 'scenario', config: { category: 'BUG_FIX', accuracy: 100 } },
     { id: 'misroute', label: 'Misclassification', description: 'A router right 50 % of the time.', kind: 'failure', config: { accuracy: 50 }, seed: 3 },
+    { id: 'budget', label: 'Reasoning eats the budget', description: 'Router cap sized for one word: half the answers come back empty.', kind: 'failure', config: { budget: 'tight', category: 'BUG_FIX', accuracy: 100, tasks: 6 }, seed: 2 },
     { id: 'unknown', label: 'Unknown category', description: 'Every task is a docs request.', kind: 'failure', config: { category: 'DOCS', tasks: 3 } },
   ],
   phases: [{ label: 'Input', nodes: ['input'] }, { label: 'Analysis', nodes: ['router'], status: ['active'] }, { label: 'Routing', nodes: ['router'] }, { label: 'Execution', nodes: [...CATS, 'GENERALIST', 'done'] }],
   comparePresets: [
     { id: 'fallback', label: 'Default FEATURE vs generalist', description: 'Same stream, two ways to handle a task no category fits.', a: { label: 'Default to FEATURE (impl)', config: { category: 'MIXED', tasks: 10 } }, b: { label: 'Fallback generalist', config: { category: 'MIXED', tasks: 10, unknown: 'generalist' } }, seed: 9 },
+    { id: 'empty', label: 'Empty answer: error vs silent default', description: 'Same tight router budget: an explicit routing error, or the old fall-through to FEATURE.', a: { label: 'Routing error (impl)', config: { budget: 'tight', category: 'BUG_FIX', accuracy: 100, tasks: 10 } }, b: { label: 'Treated as a category (before)', config: { budget: 'tight', category: 'BUG_FIX', accuracy: 100, tasks: 10, onEmpty: 'feature' } }, seed: 4 },
     { id: 'accuracy', label: 'Accuracy 95 % vs 70 %', description: 'Misrouting is silent: compare how many tasks land on the wrong specialist.', a: { label: '95 %', config: { accuracy: 95, tasks: 12 } }, b: { label: '70 %', config: { accuracy: 70, tasks: 12 } } },
   ],
 };

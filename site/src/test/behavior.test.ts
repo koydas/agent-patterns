@@ -92,6 +92,19 @@ describe('router', () => {
     expect(run('router', { category: 'DOCS', tasks: 3 }).metrics.defaulted).toBe(3);
     expect(run('router', { category: 'DOCS', tasks: 3, unknown: 'generalist' }).metrics.generalist).toBe(3);
   });
+  it('an ample router budget never yields an empty answer', () => {
+    expect(run('router', { category: 'BUG_FIX', accuracy: 100, tasks: 12, spentRate: 100 }).metrics.routingErrors).toBe(0);
+  });
+  it('a spent router budget is a routing error (impl) or a silent FEATURE default (before the fix)', () => {
+    const tight = { budget: 'tight', spentRate: 100, category: 'BUG_FIX', accuracy: 100, tasks: 4 };
+    const fixed = run('router', tight).metrics;
+    expect(fixed.routingErrors).toBe(4);
+    expect(fixed.defaulted).toBe(0);
+    expect(fixed.misrouted).toBe(0);
+    const before = run('router', { ...tight, onEmpty: 'feature' }).metrics;
+    expect(before.routingErrors).toBe(0);
+    expect(before.defaulted).toBe(4);
+  });
 });
 
 describe('human-gate', () => {
