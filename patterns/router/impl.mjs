@@ -15,12 +15,13 @@ export function readText(response) {
 
 // Effort is a per-role decision: a gate or classifier runs cheap and fast,
 // the agents behind it get the budget.
-async function runAgent(systemPrompt, userPrompt, { effort = "medium", maxTokens = 16000 } = {}) {
-  if (!client) {
+// `client` is injectable for tests; by default the SDK client is created on the first call.
+export async function runAgent(systemPrompt, userPrompt, { effort = "medium", maxTokens = 16000, client: injected } = {}) {
+  if (!injected && !client) {
     const { default: Anthropic } = await import("@anthropic-ai/sdk");
     client = new Anthropic();
   }
-  const response = await client.messages.create({
+  const response = await (injected ?? client).messages.create({
     model: "claude-opus-5-5",
     max_tokens: maxTokens, // thinking counts toward it
     output_config: { effort },
