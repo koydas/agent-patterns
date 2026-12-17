@@ -31,6 +31,17 @@ Try the cheapest, exact mechanism first; give the model only what is left, over 
 
 - **A conflicting PR was invisible to the loop.** `pull_request` events run on the merge ref, which does not exist while a PR conflicts, so review, CI and auto-fix went silent. The fix in `autonomous-dev-loop` is this ladder: clean merge → regenerated lockfile → model resolves hunks with per-resolver post-checks → `needs-human`, guards checked against both sides, the ADR number renumbered by code rather than by the model. → [autonomous-dev-loop#294](https://github.com/koydas/autonomous-dev-loop/pull/294) (merged; ADR-0059) · [conflicts-fix workflow on main](https://github.com/koydas/autonomous-dev-loop/blob/main/.github/workflows/conflicts-fix.yml)
 
+## Second example: a tool delegated to a small local model
+
+Reference example from the author's private tooling; there is no public repository to link, so this pattern's "Running in" cell stays on the conflicts workflow above. A "list the symbols of a file" tool is handed to a small local model, with the same order of rungs:
+
+| Rung | Answers when | Result |
+|---|---|---|
+| **Deterministic** | The file is `.py` or `.pyi` and parses: the Python `ast` module lists classes, `Class.method` and top-level functions (nested functions ignored) | Exact; no model call. On 3 reference files: 111 symbols expected, 111 found, 0 model calls |
+| **Model** | The extension is not Python, or the file raises `SyntaxError` | Best effort, never exact |
+
+The caller is never left guessing which rung spoke: a model answer is announced as `method=model (reason)`, so it can be treated as approximate. What the example shows is the order (the exact rung goes first and the model sees only what it cannot answer) and a response that always names the rung that produced it. It is not a runnable example here: [`impl.mjs`](./impl.mjs) stays the git-conflict ladder.
+
 ## When to use
 
 - A failure class where most cases are structural and exactly solvable, and a minority need judgement.
