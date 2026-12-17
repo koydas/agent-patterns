@@ -157,6 +157,21 @@ describe('eval-gate-ratchet (real checkRatchet)', () => {
   });
 });
 
+describe('noise-gated-replacement (real threshold / verdict)', () => {
+  const label = (c: Partial<Config>) => run('noise-gated-replacement', c).trace.outcome?.label ?? '';
+  it('the harness-bench defaults are SUPPORTED with T = 3', () => {
+    const r = run('noise-gated-replacement', {});
+    expect(r.trace.outcome?.label).toMatch(/^SUPPORTED/);
+    expect(r.metrics.threshold).toBe(3);
+  });
+  it('a small gap or noisy cells are INCONCLUSIVE, a negative gap NOT SUPPORTED, a late block refused', () => {
+    expect(label({ d1: 1, d2: 2, d3: 0 })).toMatch(/^INCONCLUSIVE/);
+    expect(label({ varA: 20, varB: 20 })).toMatch(/^INCONCLUSIVE/);
+    expect(label({ d1: -4, d2: -5, d3: -6 })).toMatch(/^NOT SUPPORTED/);
+    expect(label({ extraBlock: true })).toMatch(/^REFUSED/);
+  });
+});
+
 describe('bounded-feedback-injection (real selectLessons)', () => {
   it('drops untrusted signals and respects the budgets', () => {
     const r = run('bounded-feedback-injection', { untrusted: true, unknownId: true });

@@ -53,7 +53,7 @@ export function App() {
     <Layout current="other">
       <div className="wrap"><article className="doc" style={{ marginTop: 40 }}>
         <h1>Not found</h1>
-        <p>Nothing lives at <code>{path}</code>. <a href={href.home()}>Back to the 21 patterns</a>.</p>
+        <p>Nothing lives at <code>{path}</code>. <a href={href.home()}>Back to the 22 patterns</a>.</p>
       </article></div>
     </Layout>
   );

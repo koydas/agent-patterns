@@ -22,6 +22,16 @@ declare module '*/bounded-feedback-injection/impl.mjs' {
     opts?: { now?: number; window?: number; maxAgeDays?: number; minOccurrences?: number; maxLessons?: number; maxChars?: number; catalog?: Record<string, string> },
   ): { id: string; count: number; text: string }[];
 }
+declare module '*/noise-gated-replacement/impl.mjs' {
+  type Cell = { n: number; blocks: number[]; resolved: Record<string, number> };
+  export const QWEN3: Cell;
+  export const GPT_OSS: Cell;
+  export const RULE: Readonly<{ k: number; m: number; floor: number }>;
+  export function variance(cell: Cell, k: number): number;
+  export function threshold(variances: number[], m?: number): number;
+  export function verdict(diffs: number[], T: number, floor: number): { mean: number; T: number; min: number; verdict: 'SUPPORTED' | 'NOT SUPPORTED' | 'INCONCLUSIVE' };
+  export function decide(rule: { k: number; m: number; floor: number }, baseline: Cell, candidate: Cell): { diffs: number[]; varBaseline: number; varCandidate: number; mean: number; T: number; min: number; verdict: 'SUPPORTED' | 'NOT SUPPORTED' | 'INCONCLUSIVE' };
+}
 declare module '*/eval-gate-ratchet/impl.mjs' {
   export function checkRatchet(floor: unknown, proposed: unknown): { ok: boolean; failures: string[] };
 }
