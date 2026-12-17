@@ -5,6 +5,7 @@ import { checkpointResume } from './checkpoint-resume';
 import { criticPair } from './critic-pair';
 import { escalationLadder } from './escalation-ladder';
 import { evalGateRatchet } from './eval-gate-ratchet';
+import { noiseGatedReplacement } from './noise-gated-replacement';
 import { fanOut } from './fan-out';
 import { humanGate } from './human-gate';
 import { labelDrivenStateMachine } from './label-driven-state-machine';
@@ -27,5 +28,6 @@ export const ALL: PatternSim[] = [
   validatorFirst, loopWithGuard, evalGateRatchet, toolGroundedReview, criticPair, acTraceability,
   typedEvidenceChain, humanGate, resumableApprovalGate, boundedFeedbackInjection,
   statefulUpgradeVerification, checkpointResume, stagedPromptSeparation, reflexiveLoop, readOnlyMetaLoop,
+  noiseGatedReplacement,
 ];
 export const SIMS: Record<string, PatternSim> = Object.fromEntries(ALL.map((s) => [s.slug, s]));

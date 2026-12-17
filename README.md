@@ -1,8 +1,8 @@
 # agent-patterns
 
-**21 patterns for multi-agent systems — each with a diagram, trade-offs, failure modes, when *not* to use it, and a runnable `impl.mjs`.**
+**22 patterns for multi-agent systems — each with a diagram, trade-offs, failure modes, when *not* to use it, and a runnable `impl.mjs`.**
 
-Not a framework. Every pattern here was named after the problem it solved in a pipeline that runs: 17 of 21 have implementations in public repos, including [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) (GitHub Actions, headless) and [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) (Claude Code, interactive), and every row names where. The remaining patterns are marked as reference implementations. 15 patterns also have a **Where it came from** section linking the incident or ADR that forced them — for example, `loop-with-guard` exists because an auto-fix agent replaced a 26-test suite with an 18-line stub.
+Not a framework. Every pattern here was named after the problem it solved in a pipeline that runs: 18 of 22 have implementations in public repos, including [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) (GitHub Actions, headless) and [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) (Claude Code, interactive), and every row names where. The remaining patterns are marked as reference implementations. 16 patterns also have a **Where it came from** section linking the incident or ADR that forced them — for example, `loop-with-guard` exists because an auto-fix agent replaced a 26-test suite with an 18-line stub.
 
 **[Interactive playground →](https://koydas.github.io/agent-patterns/)** — every pattern as a deterministic, seeded simulation you can play, step, break and compare side by side, in the browser, with goal-based discovery, implementation provenance and a live comparison summary (source: [`site/`](./site/)).
 
@@ -60,10 +60,11 @@ Labels carry the state between those workflows: that's [label-driven-state-machi
 | The invariant system prompt is re-billed on every call; changing a guardrail needs a code change | [staged-prompt-separation](./patterns/staged-prompt-separation/) | [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) — `*-system.md` / `*-user.md` pairs, prompt caching on the Anthropic provider path |
 | The same review nit comes back on every PR | [reflexive-loop](./patterns/reflexive-loop/) | Reference only — injection points exist, no automated learn step yet |
 | You want the pipeline to tell you what to change in itself, but anything it creates (an issue, a PR) comes back in as input | [read-only-meta-loop](./patterns/read-only-meta-loop/) | Implemented — [`autonomous-dev-loop`](https://github.com/koydas/autonomous-dev-loop) exports findings and maps guarded levers; [`ai-dev-tools`](https://github.com/koydas/ai-dev-tools) provides the human-invoked, read-only `/loop-insights` command (live publication not independently verified) |
+| A candidate model or specialist looks better on one series, but the gap may be noise | [noise-gated-replacement](./patterns/noise-gated-replacement/) | [`harness-bench`](https://github.com/koydas/harness-bench) — noise thresholds ([ADR-0005](https://github.com/koydas/harness-bench/blob/main/docs/adr/0005-seed-noise-study.md)); `gpt-oss:20b` against `qwen3:14b` study, [PR #7](https://github.com/koydas/harness-bench/pull/7) |
 
 ## Run one
 
-Five patterns run offline, no API key:
+Six patterns run offline, no API key:
 
 ```bash
 git clone https://github.com/koydas/agent-patterns && cd agent-patterns
@@ -72,6 +73,7 @@ node patterns/fan-out/impl.mjs
 node patterns/speculative-race/impl.mjs
 node patterns/read-only-meta-loop/impl.mjs         # sample findings → suggested levers, writes nothing
 node patterns/escalation-ladder/impl.mjs           # deterministic rungs, then a stubbed model with a post-check, then a human
+node patterns/noise-gated-replacement/impl.mjs     # harness-bench counts → variance, threshold, SUPPORTED / NOT SUPPORTED
 ```
 
 The others call the Claude API:
@@ -82,7 +84,7 @@ export ANTHROPIC_API_KEY=...
 node patterns/loop-with-guard/impl.mjs
 ```
 
-`router`, `tool-grounded-review`, `read-only-meta-loop` and `escalation-ladder` ship with their own tests, which run offline: `node --test patterns/router/impl.test.mjs patterns/tool-grounded-review/impl.test.mjs patterns/read-only-meta-loop/impl.test.mjs patterns/escalation-ladder/impl.test.mjs`.
+`router`, `tool-grounded-review`, `read-only-meta-loop`, `escalation-ladder` and `noise-gated-replacement` ship with their own tests, which run offline: `node --test patterns/router/impl.test.mjs patterns/tool-grounded-review/impl.test.mjs patterns/read-only-meta-loop/impl.test.mjs patterns/escalation-ladder/impl.test.mjs patterns/noise-gated-replacement/impl.test.mjs`.
 
 `bounded-feedback-injection`, `stateful-upgrade-verification`, `eval-gate-ratchet` and `resumable-approval-gate` are pure offline functions with no CLI entry point, exercised by tests only: `node --test patterns/bounded-feedback-injection/impl.test.mjs patterns/stateful-upgrade-verification/impl.test.mjs patterns/eval-gate-ratchet/impl.test.mjs patterns/resumable-approval-gate/impl.test.mjs`.
 

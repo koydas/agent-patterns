@@ -30,6 +30,7 @@ const P: Record<string, string> = {
   'speculative-race': 'M3 6h12M3 12h16M3 18h9M15 4l3 2-3 2M19 10l3 2-3 2M12 16l3 2-3 2',
   'validator-first': 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5',
   'loop-with-guard': 'M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4',
+  'noise-gated-replacement': 'M3 12h3l2-6 3 12 3-9 2 3h5M3 20h18',
   'eval-gate-ratchet': 'M5 20v-4M10 20v-8M15 20v-11M20 20V4',
   'tool-grounded-review': 'M14.7 6.3a4 4 0 0 0-5.4 5l-6 6 2.4 2.4 6-6a4 4 0 0 0 5-5.4l-2.5 2.5-2-.5-.5-2z',
   'critic-pair': 'M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM16 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM2.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6M10.5 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 6',

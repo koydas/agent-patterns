@@ -62,3 +62,6 @@ stateful-upgrade-verification:
 eval-gate-ratchet:
   title: Eval gate ratchet — a failing eval is fixed in the stage, never by weakening the gate
   description: Pin eval thresholds, optional flags, dataset cases and full-suite execution so thresholds only tighten and cases only grow. Deterministic floor comparator, offline, with tests.
+noise-gated-replacement:
+  title: Noise-gated replacement — swap a model only when the measured gap exceeds the noise
+  description: Record the rule before the measurement, compute per-task variance and a noise threshold, and replace a model or specialist only on SUPPORTED. Offline formulas from harness-bench ADR-0005, with tests.
