@@ -82,7 +82,7 @@ export ANTHROPIC_API_KEY=...
 node patterns/loop-with-guard/impl.mjs
 ```
 
-`tool-grounded-review`, `read-only-meta-loop` and `escalation-ladder` ship with their own tests: `node --test patterns/tool-grounded-review/impl.test.mjs patterns/read-only-meta-loop/impl.test.mjs patterns/escalation-ladder/impl.test.mjs`.
+`router`, `tool-grounded-review`, `read-only-meta-loop` and `escalation-ladder` ship with their own tests, which run offline: `node --test patterns/router/impl.test.mjs patterns/tool-grounded-review/impl.test.mjs patterns/read-only-meta-loop/impl.test.mjs patterns/escalation-ladder/impl.test.mjs`.
 
 `bounded-feedback-injection`, `stateful-upgrade-verification`, `eval-gate-ratchet` and `resumable-approval-gate` are pure offline functions with no CLI entry point, exercised by tests only: `node --test patterns/bounded-feedback-injection/impl.test.mjs patterns/stateful-upgrade-verification/impl.test.mjs patterns/eval-gate-ratchet/impl.test.mjs patterns/resumable-approval-gate/impl.test.mjs`.
 
