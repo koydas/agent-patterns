@@ -23,6 +23,15 @@ A human approval step is placed at the boundary between autonomous execution and
 5. On rejection — or if no answer is given — the pipeline halts. Nothing is committed.
 6. If the pipeline's own model call is refused by a safety classifier, it ends at the gate the same way: halted, reported, no action.
 
+A truncated response or a response without usable text raises an error before the approval prompt.
+Closing the input stream without answering counts as rejection.
+
+## Offline tests
+
+Run `node --test patterns/human-gate/impl.test.mjs` from the repository root.
+The tests pass a scripted `client` and an `ask` function to `humanGatePipeline(task, { client, ask })`.
+Importing the module starts no prompts or API calls. The CLI still uses the Anthropic SDK and standard input.
+
 ## Where it came from
 
 - `ai-dev-tools` chose the human as a gate, not a relay: the developer approves at the points that need context or business judgement, and nothing is merged without them. → [ADR-001](https://github.com/koydas/ai-dev-tools/blob/main/docs/adr/ADR-001-human-as-gate.md)
